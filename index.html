@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Био Батонкоре</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #000000, #333333);
+  overflow: hidden;
+  color: #cccccc;
+  position: relative;
+}
+
+/* Эмодзи котиков — только однотонные серые, летят вверх */
+.emoji-bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.emoji-bg span {
+  position: absolute;
+  font-size: 40px;
+  opacity: 0.3;
+  color: #888888; /* строго однотонный серый */
+  filter: grayscale(100%) brightness(50%);
+}
+
+/* Приветствие */
+#welcome {
+  position: absolute;
+  font-size: 1.4em;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 20px 35px;
+  border-radius: 16px;
+  opacity: 0;
+  transform: translateY(-20px) scale(0.95);
+  transition: all 0.8s ease;
+  z-index: 2;
+  text-align: center;
+}
+
+/* Табличка */
+#bioBoard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 0 30px rgba(0,0,0,0.7);
+  padding: 25px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 350px;
+  transform: translateY(40px) scale(0.9);
+  opacity: 0;
+  transition: all 0.8s cubic-bezier(.2,.8,.2,1);
+  z-index: 2;
+  white-space: pre-line;
+}
+
+#bioBoard.show {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 1.4em;
+}
+
+.line {
+  margin-bottom: 8px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeUp 0.5s forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.group { margin-bottom: 18px; }
+
+a { color: #bbbbbb; text-decoration: underline; }
+
+@media (max-width: 480px) {
+  #bioBoard { max-width: 300px; padding: 20px; }
+  #welcome { font-size: 1.2em; padding: 15px 25px; }
+  h1 { font-size: 1.3em; }
+  .line { font-size: 0.9em; }
+}
+</style>
+</head>
+<body>
+
+<div class="emoji-bg" id="emojiBg"></div>
+<div id="welcome">Добро пожаловать в Био Батона</div>
+
+<div id="bioBoard">
+  <h1>Био @BatonCore1</h1>
+  <div id="bioText"></div>
+</div>
+
+<script>
+const welcome = document.getElementById('welcome');
+const board = document.getElementById('bioBoard');
+const bioText = document.getElementById('bioText');
+
+const data = [
+  ["Имя: Евгений", "День рождения: 21.09", "Мой юз: @BatonCore1", "Мои хештеги: #NightCat #TechTeam"],
+  ["Характеристики ПК:", "RTX 5060 Dual 8GB | 16GB RAM | SSD 1TB | Ryzen 5 8400F", "Телефон: Redmi Note 13"],
+  ["Шарю в технике, помогу в ЛС"],
+  ["Мои каналы:", {link: "https://t.me/BatonCore1Chanels", text: "t.me/BatonCore1Chanels"}],
+  ["Удачи!"]
+];
+
+// Появление приветствия
+setTimeout(() => {
+  welcome.style.opacity = 1;
+  welcome.style.transform = 'translateY(0) scale(1)';
+}, 100);
+
+// Перевоплощение приветствия в табличку с анимацией
+setTimeout(() => {
+  welcome.style.opacity = 0;
+  welcome.style.transform = 'translateY(-20px) scale(0.95)';
+  setTimeout(() => {
+    welcome.style.display = 'none';
+    board.classList.add('show');
+    showText();
+  }, 800);
+}, 2000);
+
+function showText() {
+  let delay = 0;
+  data.forEach(groupData => {
+    const group = document.createElement('div');
+    group.className = 'group';
+    groupData.forEach(item => {
+      const line = document.createElement('div');
+      line.className = 'line';
+      if(typeof item === "string") line.textContent = item;
+      else {
+        const a = document.createElement('a');
+        a.href = item.link;
+        a.target = "_blank";
+        a.textContent = item.text;
+        line.appendChild(a);
+      }
+      line.style.animationDelay = delay + "ms";
+      delay += 120;
+      group.appendChild(line);
+    });
+    bioText.appendChild(group);
+    delay += 200;
+  });
+}
+
+// Эмодзи котиков (серые, бесконечно поднимаются)
+const bg = document.getElementById('emojiBg');
+const cats = ['🐱','🐈','😺','😸'];
+const catElements = [];
+
+for(let i=0;i<50;i++){
+  const span = document.createElement('span');
+  span.textContent = cats[Math.floor(Math.random()*cats.length)];
+  span.style.left = Math.random()*100+'%';
+  span.style.top = 100 + Math.random()*50+'%';
+  const size = 30 + Math.random()*50;
+  span.style.fontSize = size+'px';
+  span.speed = 0.2 + Math.random()*0.3;
+  bg.appendChild(span);
+  catElements.push(span);
+}
+
+// Анимация котиков вверх
+function animateCats(){
+  catElements.forEach(cat => {
+    let top = parseFloat(cat.style.top);
+    top -= cat.speed;
+    if(top < -10) top = 110;
+    cat.style.top = top + '%';
+  });
+  requestAnimationFrame(animateCats);
+}
+animateCats();
+</script>
+
+</body>
+</html>
